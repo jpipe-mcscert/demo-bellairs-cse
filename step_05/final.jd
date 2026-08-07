@@ -39,7 +39,7 @@ justification deployable is assemble(fair, performant) {
 // jpipe process -m final -i final.jd -f json -o final.json
 // jpipe process -m final -i final.jd -f python -o steps/final.py
 justification final is refine(deployable, convergence) {
-	hook: "deployable/unified_0"
+	hook: "performant:e1"
 }
 
 
