@@ -1,73 +1,186 @@
 {
   "elements": [
     {
-      "escaped": "model_is_deployable",
+      "origins": [{
+        "model": "deployable",
+        "id": "deployable:assembleConclusion",
+        "type": "conclusion"
+      }],
       "id": "final:deployable:assembleConclusion",
       "label": "Model is deployable",
       "type": "conclusion"
     },
     {
-      "escaped": "my_model_is_fair",
+      "origins": [
+        {
+          "model": "deployable",
+          "id": "deployable:fair:c",
+          "type": "sub-conclusion"
+        },
+        {
+          "model": "fair",
+          "id": "fair:c",
+          "type": "conclusion"
+        }
+      ],
       "id": "final:deployable:fair:c",
       "label": "My model is fair",
       "type": "sub-conclusion"
     },
     {
-      "escaped": "flip_rate_is_below_10",
+      "origins": [
+        {
+          "model": "deployable",
+          "id": "deployable:fair:s",
+          "type": "strategy"
+        },
+        {
+          "model": "fair",
+          "id": "fair:s",
+          "type": "strategy"
+        }
+      ],
       "id": "final:deployable:fair:s",
       "label": "Flip-rate is below 10%",
       "type": "strategy"
     },
     {
-      "escaped": "the_trained_model_converges",
+      "aliases": [
+        "final:deployable:unified_0",
+        "final:convergence:converged",
+        "final:deployable:fair:e1",
+        "final:deployable:performant:e1"
+      ],
+      "origins": [
+        {
+          "model": "deployable",
+          "id": "deployable:unified_0",
+          "type": "evidence"
+        },
+        {
+          "model": "convergence",
+          "id": "convergence:converged",
+          "type": "conclusion"
+        },
+        {
+          "model": "fair",
+          "id": "fair:e1",
+          "type": "evidence"
+        },
+        {
+          "model": "performant",
+          "id": "performant:e1",
+          "type": "evidence"
+        }
+      ],
       "id": "final:hook",
       "label": "The trained model converges",
       "type": "sub-conclusion"
     },
     {
-      "escaped": "counterfactual_dataset_is_available",
+      "origins": [
+        {
+          "model": "deployable",
+          "id": "deployable:fair:e2",
+          "type": "evidence"
+        },
+        {
+          "model": "fair",
+          "id": "fair:e2",
+          "type": "evidence"
+        }
+      ],
       "id": "final:deployable:fair:e2",
       "label": "Counterfactual dataset is available",
       "type": "evidence"
     },
     {
-      "escaped": "my_model_is_performant",
+      "origins": [
+        {
+          "model": "deployable",
+          "id": "deployable:performant:c",
+          "type": "sub-conclusion"
+        },
+        {
+          "model": "performant",
+          "id": "performant:c",
+          "type": "conclusion"
+        }
+      ],
       "id": "final:deployable:performant:c",
       "label": "My model is performant",
       "type": "sub-conclusion"
     },
     {
-      "escaped": "accuracy_is_greater_than_80",
+      "origins": [
+        {
+          "model": "deployable",
+          "id": "deployable:performant:s",
+          "type": "strategy"
+        },
+        {
+          "model": "performant",
+          "id": "performant:s",
+          "type": "strategy"
+        }
+      ],
       "id": "final:deployable:performant:s",
       "label": "Accuracy is greater than 80",
       "type": "strategy"
     },
     {
-      "escaped": "test_dataset_is_available",
+      "origins": [
+        {
+          "model": "deployable",
+          "id": "deployable:performant:e2",
+          "type": "evidence"
+        },
+        {
+          "model": "performant",
+          "id": "performant:e2",
+          "type": "evidence"
+        }
+      ],
       "id": "final:deployable:performant:e2",
       "label": "Test dataset is available",
       "type": "evidence"
     },
     {
-      "escaped": "all_conditions_are_met",
+      "origins": [{
+        "model": "deployable",
+        "id": "deployable:assembleStrategy",
+        "type": "strategy"
+      }],
       "id": "final:deployable:assembleStrategy",
       "label": "All conditions are met",
       "type": "strategy"
     },
     {
-      "escaped": "assessing_logs_to_measure_convergence",
+      "origins": [{
+        "model": "convergence",
+        "id": "convergence:check_convergence",
+        "type": "strategy"
+      }],
       "id": "final:convergence:check_convergence",
       "label": "Assessing logs to measure convergence",
       "type": "strategy"
     },
     {
-      "escaped": "trained_model_is_available",
+      "origins": [{
+        "model": "convergence",
+        "id": "convergence:e1",
+        "type": "evidence"
+      }],
       "id": "final:convergence:e1",
       "label": "Trained model is available",
       "type": "evidence"
     },
     {
-      "escaped": "intermediate_logs_are_available",
+      "origins": [{
+        "model": "convergence",
+        "id": "convergence:e2",
+        "type": "evidence"
+      }],
       "id": "final:convergence:e2",
       "label": "Intermediate logs are available",
       "type": "evidence"
@@ -93,19 +206,19 @@
       "target": "final:deployable:performant:c"
     },
     {
-      "source": "final:hook",
-      "target": "final:deployable:fair:s"
-    },
-    {
       "source": "final:deployable:fair:e2",
       "target": "final:deployable:fair:s"
     },
     {
       "source": "final:hook",
-      "target": "final:deployable:performant:s"
+      "target": "final:deployable:fair:s"
     },
     {
       "source": "final:deployable:performant:e2",
+      "target": "final:deployable:performant:s"
+    },
+    {
+      "source": "final:hook",
       "target": "final:deployable:performant:s"
     },
     {
@@ -117,11 +230,11 @@
       "target": "final:deployable:assembleStrategy"
     },
     {
-      "source": "final:convergence:e1",
+      "source": "final:convergence:e2",
       "target": "final:convergence:check_convergence"
     },
     {
-      "source": "final:convergence:e2",
+      "source": "final:convergence:e1",
       "target": "final:convergence:check_convergence"
     }
   ]

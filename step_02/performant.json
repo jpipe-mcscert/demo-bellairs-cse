@@ -1,25 +1,21 @@
 {
   "elements": [
     {
-      "escaped": "my_model_is_performant",
       "id": "performant:c",
       "label": "My model is performant",
       "type": "conclusion"
     },
     {
-      "escaped": "accuracy_is_greater_than_85",
       "id": "performant:s",
       "label": "Accuracy is greater than 85",
       "type": "strategy"
     },
     {
-      "escaped": "model_is_available",
       "id": "performant:e1",
       "label": "Model is available",
       "type": "evidence"
     },
     {
-      "escaped": "test_dataset_is_available",
       "id": "performant:e2",
       "label": "Test dataset is available",
       "type": "evidence"
@@ -33,11 +29,11 @@
       "target": "performant:c"
     },
     {
-      "source": "performant:e1",
+      "source": "performant:e2",
       "target": "performant:s"
     },
     {
-      "source": "performant:e2",
+      "source": "performant:e1",
       "target": "performant:s"
     }
   ]

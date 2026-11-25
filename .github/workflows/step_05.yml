@@ -7,8 +7,13 @@ on:
       - 'step_05/**'
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: write       # commit the diagram to the image branch
+  pull-requests: write  # comment on the pull request
+
+# A newer push to the pull request cancels the run it makes outdated.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   jpipe-runner:
@@ -18,17 +23,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
 
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.13"
-
       - name: Run jPipe Runner
-        uses: jpipe-mcscert/jpipe-runner@v3.4.1
+        uses: jpipe-mcscert/jpipe-ci-actions@2.0.0
         with:
-          version: v3.4.1
-          embed_image: "true"
-          image_branch: "diagram-images"
-          jd_file: step_05/final.json
-          library: step_05/steps/final.py
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          runner-version: 4.5.0
+          working-directory: step_05
+          justification: final.json
+          library: steps/final.py
+          jobs: auto
+          embed-image: true
+          image-branch: diagram-images
