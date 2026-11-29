@@ -1,0 +1,40 @@
+{
+  "elements": [
+    {
+      "id": "convergence:converged",
+      "label": "The trained model converges",
+      "type": "conclusion"
+    },
+    {
+      "id": "convergence:check_convergence",
+      "label": "Assessing logs to measure convergence",
+      "type": "strategy"
+    },
+    {
+      "id": "convergence:e1",
+      "label": "Trained model is available",
+      "type": "evidence"
+    },
+    {
+      "id": "convergence:e2",
+      "label": "Intermediate logs are available",
+      "type": "evidence"
+    }
+  ],
+  "name": "convergence",
+  "type": "justification",
+  "relations": [
+    {
+      "source": "convergence:check_convergence",
+      "target": "convergence:converged"
+    },
+    {
+      "source": "convergence:e2",
+      "target": "convergence:check_convergence"
+    },
+    {
+      "source": "convergence:e1",
+      "target": "convergence:check_convergence"
+    }
+  ]
+}

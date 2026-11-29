@@ -30,7 +30,7 @@ jobs:
           runner-version: 4.6.0
           working-directory: step_05
           justification: final.json
-          library: steps/final.py
+          library: steps/steps.py
           jobs: auto
           embed-image: true
           image-branch: diagram-images

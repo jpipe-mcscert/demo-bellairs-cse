@@ -1,4 +1,5 @@
 // 1. Loading performance justification from step #02
+// jpipe process -m performant -i deployable.jd -f json -o performant.json
 load "../step_02/performant.jd"
 
 // 2. Loading the fairness justification

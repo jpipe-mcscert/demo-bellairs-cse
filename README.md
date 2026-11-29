@@ -87,7 +87,7 @@ step_02 $ jpipe process -m performant -i performant.jd -f JSON \
                 -o performant.json
 ```
 
-Second step is to link all relevant nodes to executable code, in a _step library_. The compiler can generate a code skeleton to accelerate this (we do not specify an output file with `-o` to avoid erasing the existing demo implementation).
+Second step is to link all relevant nodes to executable code, in a _step library_, `steps/steps.py`. The compiler can generate a code skeleton to accelerate this (we do not specify an output file with `-o` to avoid erasing the existing demo implementation).
 
 ```
 step_02 $ jpipe process -m performant -i performant.jd -f PYTHON
@@ -162,7 +162,7 @@ The conclusion has no step: the runner concludes it from what supports it.
 We can now execute the claim using the `jpipe-runner` command.
 
 ```
-step_02 $ jpipe-runner --library steps/performant.py \
+step_02 $ jpipe-runner --library steps/steps.py \
                        --diagram performant.svg performant.json
 Justification: performant
   My model is performant
@@ -180,7 +180,7 @@ verdict: pass
 The `sleep` calls stand for the time real checks would take: the run lasts about 7 seconds. The two pieces of evidence do not depend on each other, so the runner can execute them at the same time with `--jobs`, and the run lasts about 5 seconds.
 
 ```
-step_02 $ jpipe-runner --jobs auto --library steps/performant.py performant.json
+step_02 $ jpipe-runner --jobs auto --library steps/steps.py performant.json
 ```
 
 Before executing anything, the runner checks the step library against the justification. Not using a value inside the strategy, for instance, results in a warning.
@@ -196,9 +196,9 @@ def accuracy_is_greater_than_85(model: str, dataset: str) -> Outcome:
 ```
 
 ```
-step_02 $ jpipe-runner --library steps/performant.py performant.json
+step_02 $ jpipe-runner --library steps/steps.py performant.json
 ...
-V16W warning [performant:s]: performant.accuracy_is_greater_than_85 never reads 'dataset', which it consumes: the argument claims a dependency the step does not have
+V16W warning [performant:s]: steps.accuracy_is_greater_than_85 never reads 'dataset', which it consumes: the argument claims a dependency the step does not have
   fix: Read it in the step, or remove it from consumes and from the function's parameters.
 
 4 elements (4 passed)
@@ -228,7 +228,7 @@ name: jPipe Runner Workflow -- Step 03
           runner-version: 4.6.0
           working-directory: step_02
           justification: performant.json
-          library: steps/performant.py
+          library: steps/steps.py
           jobs: auto
           embed-image: true
           image-branch: diagram-images
@@ -320,7 +320,11 @@ step_04 $ jpipe process -m deployable -i deployable.jd -f SVG \
 
 </div>
 
-The composition engine identified that two pieces of evidence were shared, and unified them. The unified evidence keeps the ids it had in both models, so one step implements it under both:
+The composition engine identified that two pieces of evidence were shared, and unified them.
+
+The step library of this step, `steps/steps.py`, implements every justification of the step: `performant`, `fair`, and their assembly. Comments split it into sections: what the models share, what belongs to each model, and what the assembly adds. A justification uses the steps whose ids it has, and the runner leaves the others out, so the same file runs each model alone, as well as their assembly.
+
+The unified evidence keeps the ids it had in both models, so one function implements it under both:
 
 ```python
 @evidence("fair:e1", "performant:e1",
@@ -333,7 +337,7 @@ def model_is_available(model_file: str) -> Outcome:
     return Fail(f"{model_file} is not a downloadable model")
 ```
 
-We can now implement the missing steps to support the fairness evaluation.
+The performance section is the library of step 2, without the evidence that is now shared. The fairness section implements the rest of the fairness evaluation.
 
 ```python
 @evidence("fair:e2",
@@ -351,13 +355,13 @@ def counterfactual_dataset_is_available(counterfactual_file: str,
 @strategy("fair:s", consumes=["model", "counterfactual", "flip_rate"])
 def flip_rate_is_below_10(model: str, counterfactual: str, flip_rate: float) -> Outcome:
     """[strategy] Flip-rate is below 10%"""
-    if flip_rate < FLIP_RATE_THRESHOLD:
+    if flip_rate < THRESHOLD:
         return Pass()
     return Fail(f"{model} flips {flip_rate:.0%} of the predictions on {counterfactual}, "
-                f"not less than {FLIP_RATE_THRESHOLD:.0%}")
+                f"not less than {THRESHOLD:.0%}")
 ```
 
-The assembly also added a strategy, _All conditions are met_, that no model defined. The runner calls it only once both sub-conclusions hold, so its step has nothing more to check:
+The assembly also added a strategy, _All conditions are met_, that no model defined: it has a section of its own. The runner calls it only once both sub-conclusions hold, so its step has nothing more to check:
 
 ```python
 @strategy("deployable:assembleStrategy")
@@ -378,10 +382,20 @@ For the sake of the demo, let's assume that the flip-rate is actually decent, bu
 }
 ```
 
-The runner identifies that the claim about deployability does not hold anymore, and why. Everything above the failing strategy is not run.
+Each model can still be run alone, once compiled into JSON, on the same library. The model is fair:
 
 ```
-step_04 $ jpipe-runner --library steps/deployable.py deployable.json
+step_04 $ jpipe process -m fair -i fair.jd -f JSON -o fair.json
+step_04 $ jpipe-runner --library steps/steps.py fair.json
+...
+4 elements (4 passed)
+verdict: pass
+```
+
+The performance justification (`performant.json`, compiled with `-m performant -i deployable.jd`) fails on its own. So does the assembled one: the runner identifies that the claim about deployability does not hold anymore, and why. Everything above the failing strategy is not run.
+
+```
+step_04 $ jpipe-runner --library steps/steps.py deployable.json
 Justification: deployable
   Model is deployable
 
@@ -391,7 +405,7 @@ Justification: deployable
   ✔ Sub-conclusion  My model is fair                     # deployable:fair:c
   ✔ Evidence        Test dataset is available            # deployable:performant:e2
   ✘ Strategy        Accuracy is greater than 85          # deployable:performant:s
-      deployable.accuracy_is_greater_than_85: https://huggingface.co/boltuix/bert-emotion reaches an accuracy of 0.82 on tests.csv, not more than 0.85
+      steps.accuracy_is_greater_than_85: https://huggingface.co/boltuix/bert-emotion reaches an accuracy of 0.82 on tests.csv, not more than 0.85
   - Sub-conclusion  My model is performant               # deployable:performant:c
       not run: deployable:performant:s did not pass
   - Strategy        All conditions are met               # deployable:assembleStrategy
@@ -489,6 +503,16 @@ step_05 $ jpipe process -m final -i final.jd -f SVG -o final.svg
 
 </div>
 
+The step library, `steps/steps.py`, is the one of step 4, with a lowered threshold for performance, and a new section for convergence. Each model still runs alone on it, the new one included:
+
+```
+step_05 $ jpipe process -m convergence -i final.jd -f JSON -o convergence.json
+step_05 $ jpipe-runner --library steps/steps.py convergence.json
+...
+4 elements (4 passed)
+verdict: pass
+```
+
 The evidence _Model is available_ is now a sub-conclusion, argued by the convergence justification: the model the strategies consume now comes from the evidence _Trained model is available_.
 
 ```python
@@ -502,14 +526,30 @@ def trained_model_is_available(model_file: str) -> Outcome:
     return Fail(f"{model_file} is not a downloadable model")
 ```
 
+The step of _Model is available_ still binds the refined element, through the ids it keeps from `fair` and `performant`: it now runs after the convergence argument, as a cross-check of the same claim. Each strategy above it then has two supporters that produce a model, that cross-check and the evidence _Trained model is available_, and the runner does not guess which one it means. Each strategy names it, with `Produced`. In the fairness section, `fair:e1` is the evidence of `fair` when it runs alone, and the refined element in `final`:
+
+```python
+@strategy("fair:s",
+          consumes={"model": Produced("model", by="fair:e1"),
+                    "counterfactual": "counterfactual",
+                    "flip_rate": "flip_rate"})
+def flip_rate_is_below_10(model: str, counterfactual: str, flip_rate: float) -> Outcome:
+```
+
 The strategies above it only run once the model is known to converge, and the accuracy of 0.82 now clears the threshold of 0.80.
 
 ```
-step_05 $ jpipe-runner --library steps/final.py final.json
+step_05 $ jpipe-runner --library steps/steps.py final.json
 ...
+V06W warning [final:hook]: steps.model_is_available is declared as evidence, for 'fair:e1' in 'fair', which composition made the sub-conclusion 'final:hook': it runs as a cross-check of the argument below it
+  fix: Nothing to do for a cross-check. If the library serves only the composed model, declare the step with @sub_conclusion.
+
 12 elements (12 passed)
+1 diagnostic (1 warning)
 verdict: pass
 ```
+
+The warning says that the step written for an evidence now checks a sub-conclusion. Here it is intended, since the same library also runs `fair` and `performant` alone, where that element is an evidence. With `--strict`, it would count as an error.
 
 And, as usual, we can validate this claim through the CI/CD on GitHub, by creating a pull request.
 

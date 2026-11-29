@@ -1,9 +1,11 @@
 
 // We load the fairness justification "as is"
-load "../step_04/fair.jd" 
+// jpipe process -m fair -i final.jd -f json -o fair.json
+load "../step_04/fair.jd"
 
 // We redefine performance by reducing the threshold
-// jpipe process -m performant -i final.jd -f svg -o performant.svg
+// jpipe process -m performant -i final.jd -f svg  -o performant.svg
+// jpipe process -m performant -i final.jd -f json -o performant.json
 justification performant {
 	conclusion c is "My model is performant"
 	strategy s   is "Accuracy is greater than 80"
@@ -15,7 +17,8 @@ justification performant {
 	e2 supports s
 }
 
-// jpipe process -m convergence -i final.jd -f svg -o convergence.svg
+// jpipe process -m convergence -i final.jd -f svg  -o convergence.svg
+// jpipe process -m convergence -i final.jd -f json -o convergence.json
 justification convergence {
 	conclusion converged is "The trained model converges"
 	strategy check_convergence is "Assessing logs to measure convergence"
@@ -30,6 +33,7 @@ justification convergence {
 
 
 // We assemble performance and fairness
+// jpipe process -m deployable -i final.jd -f json -o deployable.json
 justification deployable is assemble(fair, performant) {
 	conclusionLabel: "Model is deployable"
 	strategyLabel: "All conditions are met"

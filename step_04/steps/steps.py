@@ -2,11 +2,16 @@
 #   jpipe process -m deployable -i deployable.jd -f PYTHON
 # https://github.com/jpipe-mcscert/jpipe-runner/blob/main/docs/authoring.md
 #
-#   jpipe-runner --library steps/deployable.py --diagram deployable.svg deployable.json
+# One library implements every justification of this step: the runner leaves out the
+# steps whose ids a justification does not have. Each model runs alone, and so does
+# their assembly:
+#   jpipe-runner --library steps/steps.py performant.json
+#   jpipe-runner --library steps/steps.py fair.json
+#   jpipe-runner --library steps/steps.py --diagram deployable.svg deployable.json
 #
 # For the sake of the demo, everything is mocked: the evidence reads its facts from
 # mocks.json, and so does the evaluation of the model on the test dataset. The fairness
-# remediation lowered the model's accuracy to 0.82, so this justification fails.
+# remediation lowered the model's accuracy to 0.82, so `performant` and `deployable` fail.
 
 import json
 from pathlib import Path
@@ -22,8 +27,9 @@ FLIP_RATE_THRESHOLD = 0.10
 ################
 
 
-# Both models need the model: the composition unified their two pieces of evidence into
-# one, which keeps both ids as aliases.
+# Both models need the model: the assembly unified their two pieces of evidence into one,
+# which keeps both ids as aliases. One function implements it under both, for each model
+# alone and for their assembly.
 @evidence("fair:e1", "performant:e1",
           observes={"model_file": JsonValue("mocks.json", "/model_file")},
           produces=["model"])
@@ -34,16 +40,9 @@ def model_is_available(model_file: str) -> Outcome:
     return Fail(f"{model_file} is not a downloadable model")
 
 
-# The strategy `assemble` adds runs only once both sub-conclusions hold.
-@strategy("deployable:assembleStrategy")
-def all_conditions_are_met() -> Outcome:
-    """[strategy] All conditions are met"""
-    return Pass()
-
-
-#####################
-#### Performance ####
-#####################
+#################################
+#### Performance: performant ####
+#################################
 
 
 @evidence("performant:e2",
@@ -76,9 +75,9 @@ def accuracy_is_greater_than_85(model: str, dataset: str) -> Outcome:
                 f"not more than {ACCURACY_THRESHOLD}")
 
 
-##################
-#### Fairness ####
-##################
+########################
+#### Fairness: fair ####
+########################
 
 
 @evidence("fair:e2",
@@ -100,3 +99,16 @@ def flip_rate_is_below_10(model: str, counterfactual: str, flip_rate: float) -> 
         return Pass()
     return Fail(f"{model} flips {flip_rate:.0%} of the predictions on {counterfactual}, "
                 f"not less than {FLIP_RATE_THRESHOLD:.0%}")
+
+
+##############################
+#### Assembly: deployable ####
+##############################
+
+
+# No source model has the strategy `assemble` adds. It runs only once both
+# sub-conclusions hold, so it has nothing more to check.
+@strategy("deployable:assembleStrategy")
+def all_conditions_are_met() -> Outcome:
+    """[strategy] All conditions are met"""
+    return Pass()

@@ -2,7 +2,7 @@
 #   jpipe process -m performant -i performant.jd -f PYTHON
 # https://github.com/jpipe-mcscert/jpipe-runner/blob/main/docs/authoring.md
 #
-#   jpipe-runner --library steps/performant.py --diagram performant.svg performant.json
+#   jpipe-runner --library steps/steps.py --diagram performant.svg performant.json
 #
 # For the sake of the demo, everything is mocked: the evidence reads its facts from
 # mocks.json, and so does the evaluation of the model on the test dataset. The sleeps

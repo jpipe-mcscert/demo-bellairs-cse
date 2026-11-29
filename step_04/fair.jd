@@ -1,4 +1,5 @@
-// jpipe process -m fair -i fair.jd -f svg -o fair.svg
+// jpipe process -m fair -i fair.jd -f svg  -o fair.svg
+// jpipe process -m fair -i fair.jd -f json -o fair.json
 justification fair {
 	conclusion c is "My model is fair"
 	strategy s   is "Flip-rate is below 10%"

@@ -1,0 +1,40 @@
+{
+  "elements": [
+    {
+      "id": "performant:c",
+      "label": "My model is performant",
+      "type": "conclusion"
+    },
+    {
+      "id": "performant:s",
+      "label": "Accuracy is greater than 80",
+      "type": "strategy"
+    },
+    {
+      "id": "performant:e1",
+      "label": "Model is available",
+      "type": "evidence"
+    },
+    {
+      "id": "performant:e2",
+      "label": "Test dataset is available",
+      "type": "evidence"
+    }
+  ],
+  "name": "performant",
+  "type": "justification",
+  "relations": [
+    {
+      "source": "performant:s",
+      "target": "performant:c"
+    },
+    {
+      "source": "performant:e2",
+      "target": "performant:s"
+    },
+    {
+      "source": "performant:e1",
+      "target": "performant:s"
+    }
+  ]
+}

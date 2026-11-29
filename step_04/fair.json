@@ -1,0 +1,40 @@
+{
+  "elements": [
+    {
+      "id": "fair:c",
+      "label": "My model is fair",
+      "type": "conclusion"
+    },
+    {
+      "id": "fair:s",
+      "label": "Flip-rate is below 10%",
+      "type": "strategy"
+    },
+    {
+      "id": "fair:e1",
+      "label": "Model is available",
+      "type": "evidence"
+    },
+    {
+      "id": "fair:e2",
+      "label": "Counterfactual dataset is available",
+      "type": "evidence"
+    }
+  ],
+  "name": "fair",
+  "type": "justification",
+  "relations": [
+    {
+      "source": "fair:s",
+      "target": "fair:c"
+    },
+    {
+      "source": "fair:e2",
+      "target": "fair:s"
+    },
+    {
+      "source": "fair:e1",
+      "target": "fair:s"
+    }
+  ]
+}

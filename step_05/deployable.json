@@ -1,0 +1,135 @@
+{
+  "elements": [
+    {
+      "id": "deployable:assembleConclusion",
+      "label": "Model is deployable",
+      "type": "conclusion"
+    },
+    {
+      "origins": [{
+        "model": "fair",
+        "id": "fair:c",
+        "type": "conclusion"
+      }],
+      "id": "deployable:fair:c",
+      "label": "My model is fair",
+      "type": "sub-conclusion"
+    },
+    {
+      "origins": [{
+        "model": "fair",
+        "id": "fair:s",
+        "type": "strategy"
+      }],
+      "id": "deployable:fair:s",
+      "label": "Flip-rate is below 10%",
+      "type": "strategy"
+    },
+    {
+      "aliases": [
+        "deployable:fair:e1",
+        "deployable:performant:e1"
+      ],
+      "origins": [
+        {
+          "model": "fair",
+          "id": "fair:e1",
+          "type": "evidence"
+        },
+        {
+          "model": "performant",
+          "id": "performant:e1",
+          "type": "evidence"
+        }
+      ],
+      "id": "deployable:unified_0",
+      "label": "Model is available",
+      "type": "evidence"
+    },
+    {
+      "origins": [{
+        "model": "fair",
+        "id": "fair:e2",
+        "type": "evidence"
+      }],
+      "id": "deployable:fair:e2",
+      "label": "Counterfactual dataset is available",
+      "type": "evidence"
+    },
+    {
+      "origins": [{
+        "model": "performant",
+        "id": "performant:c",
+        "type": "conclusion"
+      }],
+      "id": "deployable:performant:c",
+      "label": "My model is performant",
+      "type": "sub-conclusion"
+    },
+    {
+      "origins": [{
+        "model": "performant",
+        "id": "performant:s",
+        "type": "strategy"
+      }],
+      "id": "deployable:performant:s",
+      "label": "Accuracy is greater than 80",
+      "type": "strategy"
+    },
+    {
+      "origins": [{
+        "model": "performant",
+        "id": "performant:e2",
+        "type": "evidence"
+      }],
+      "id": "deployable:performant:e2",
+      "label": "Test dataset is available",
+      "type": "evidence"
+    },
+    {
+      "id": "deployable:assembleStrategy",
+      "label": "All conditions are met",
+      "type": "strategy"
+    }
+  ],
+  "name": "deployable",
+  "type": "justification",
+  "relations": [
+    {
+      "source": "deployable:assembleStrategy",
+      "target": "deployable:assembleConclusion"
+    },
+    {
+      "source": "deployable:fair:s",
+      "target": "deployable:fair:c"
+    },
+    {
+      "source": "deployable:performant:s",
+      "target": "deployable:performant:c"
+    },
+    {
+      "source": "deployable:fair:e2",
+      "target": "deployable:fair:s"
+    },
+    {
+      "source": "deployable:unified_0",
+      "target": "deployable:fair:s"
+    },
+    {
+      "source": "deployable:performant:e2",
+      "target": "deployable:performant:s"
+    },
+    {
+      "source": "deployable:unified_0",
+      "target": "deployable:performant:s"
+    },
+    {
+      "source": "deployable:fair:c",
+      "target": "deployable:assembleStrategy"
+    },
+    {
+      "source": "deployable:performant:c",
+      "target": "deployable:assembleStrategy"
+    }
+  ]
+}
