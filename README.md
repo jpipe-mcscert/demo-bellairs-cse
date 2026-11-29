@@ -198,7 +198,7 @@ def accuracy_is_greater_than_85(model: str, dataset: str) -> Outcome:
 ```
 step_02 $ jpipe-runner --library steps/performant.py performant.json
 ...
-JP027 warning [performant:s]: performant.accuracy_is_greater_than_85 never reads 'dataset', which it consumes: the argument claims a dependency the step does not have
+V16W warning [performant:s]: performant.accuracy_is_greater_than_85 never reads 'dataset', which it consumes: the argument claims a dependency the step does not have
   fix: Read it in the step, or remove it from consumes and from the function's parameters.
 
 4 elements (4 passed)

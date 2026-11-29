@@ -7,7 +7,7 @@
 # For the sake of the demo, everything is mocked: the evidence reads its facts from
 # mocks.json, and so does the evaluation of the model on the test dataset. The sleeps
 # stand for the time real checks would take. The two pieces of evidence are independent:
-# `--jobs 2` runs them at the same time.
+# `--jobs auto` runs them at the same time.
 
 import json
 import time

@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
+      - 'step_02/**'  # the model and library this workflow checks
       - 'step_03/**'
       - '.github/workflows/step_03.yml'
 

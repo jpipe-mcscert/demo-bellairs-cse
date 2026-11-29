@@ -1,6 +1,6 @@
 
 
-// jpipe process -m performant -i performant.jd -f python -o steps/performant.py
+// jpipe process -m performant -i performant.jd -f python  (prints a skeleton: no -o, it would overwrite the step library)
 // jpipe process -m performant -i performant.jd -f json -o performant.json
 justification performant {
 	conclusion c is "My model is performant"
