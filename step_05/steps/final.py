@@ -5,11 +5,16 @@
 #   jpipe-runner --library steps/final.py --diagram final.svg final.json
 #
 # For the sake of the demo, everything is mocked: the evidence reads its facts from
-# mocks.json. The accuracy is still 0.82, which now clears the lowered threshold of 0.80,
-# as long as the training converges.
+# mocks.json, and so does the evaluation of the model on the test dataset. The accuracy
+# is still 0.82, which now clears the lowered threshold of 0.80, as long as the training
+# converges.
+
+import json
+from pathlib import Path
 
 from jpipe_runner import Fail, JsonValue, Outcome, Pass, evidence, strategy
 
+MOCKS = Path(__file__).parent / "mocks.json"
 ACCURACY_THRESHOLD = 0.80
 FLIP_RATE_THRESHOLD = 0.10
 
@@ -68,19 +73,29 @@ def assessing_logs_to_measure_convergence(model: str, logs: str) -> Outcome:
 
 
 @evidence("performant:e2",
-          observes={"dataset_file": JsonValue("mocks.json", "/test_dataset"),
-                    "accuracy": JsonValue("mocks.json", "/accuracy")},
-          produces=["dataset", "accuracy"])
-def test_dataset_is_available(dataset_file: str, accuracy: float) -> Outcome:
+          observes={"dataset_file": JsonValue("mocks.json", "/test_dataset")},
+          produces=["dataset"])
+def test_dataset_is_available(dataset_file: str) -> Outcome:
     """[evidence] Test dataset is available"""
     if dataset_file.endswith(".csv"):
-        return Pass(dataset=dataset_file, accuracy=accuracy)
+        return Pass(dataset=dataset_file)
     return Fail(f"{dataset_file} is not a CSV dataset")
 
 
-@strategy("performant:s", consumes=["model", "dataset", "accuracy"])
-def accuracy_is_greater_than_80(model: str, dataset: str, accuracy: float) -> Outcome:
+def evaluate(model: str, dataset: str) -> float:
+    """The accuracy of the model on the dataset.
+
+    It should run the model on each sample of the dataset. For the sake of the demo, it
+    reads the accuracy from mocks.json instead.
+    """
+    mocks = json.loads(MOCKS.read_text(encoding="utf-8"))
+    return mocks["accuracy"]
+
+
+@strategy("performant:s", consumes=["model", "dataset"])
+def accuracy_is_greater_than_80(model: str, dataset: str) -> Outcome:
     """[strategy] Accuracy is greater than 80"""
+    accuracy = evaluate(model, dataset)
     if accuracy > ACCURACY_THRESHOLD:
         return Pass()
     return Fail(f"{model} reaches an accuracy of {accuracy} on {dataset}, "

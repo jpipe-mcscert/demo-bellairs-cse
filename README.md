@@ -95,7 +95,7 @@ step_02 $ jpipe process -m performant -i performant.jd -f PYTHON
 
 Each step is a Python function, decorated with the kind of element it implements (`@evidence`, `@strategy`) and the id of that element. A step returns an _outcome_: `Pass(...)` when its check holds, carrying the values it produces, or `Fail(reason)` when it does not.
 
-We mock the real world with a JSON file, `steps/mocks.json`:
+We mock the real world with a JSON file, `steps/mocks.json`. It holds the facts the evidence observes, and the accuracy that evaluating the model on the test dataset would compute:
 
 ```json
 {
@@ -123,24 +123,34 @@ def model_is_available(model_file: str) -> Outcome:
 
 
 @evidence("performant:e2",
-          observes={"dataset_file": JsonValue("mocks.json", "/test_dataset"),
-                    "accuracy": JsonValue("mocks.json", "/accuracy")},
-          produces=["dataset", "accuracy"])
-def test_dataset_is_available(dataset_file: str, accuracy: float) -> Outcome:
+          observes={"dataset_file": JsonValue("mocks.json", "/test_dataset")},
+          produces=["dataset"])
+def test_dataset_is_available(dataset_file: str) -> Outcome:
     """[evidence] Test dataset is available"""
-    time.sleep(3)  # We're pretending to load the dataset, and the model's results on it
+    time.sleep(3)  # We're pretending to load the dataset
     if dataset_file.endswith(".csv"):
-        return Pass(dataset=dataset_file, accuracy=accuracy)
+        return Pass(dataset=dataset_file)
     return Fail(f"{dataset_file} is not a CSV dataset")
 ```
 
-The strategy _consumes_ the values produced by the pieces of evidence supporting it. These values are passed as parameters to the function. A strategy can also produce values, even if it's not the case here.
+The strategy _consumes_ the values produced by the pieces of evidence supporting it. These values are passed as parameters to the function. The accuracy is not observed: the strategy computes it, by running the model on the test dataset. The `evaluate` helper mocks that computation, reading the accuracy from `mocks.json` instead. A strategy can also produce values, even if it's not the case here.
 
 ```python
-@strategy("performant:s", consumes=["model", "dataset", "accuracy"])
-def accuracy_is_greater_than_85(model: str, dataset: str, accuracy: float) -> Outcome:
-    """[strategy] Accuracy is greater than 85"""
+def evaluate(model: str, dataset: str) -> float:
+    """The accuracy of the model on the dataset.
+
+    It should run the model on each sample of the dataset. For the sake of the demo, it
+    reads the accuracy from mocks.json instead.
+    """
     time.sleep(2)  # We're pretending to evaluate the model on the dataset
+    mocks = json.loads(MOCKS.read_text(encoding="utf-8"))
+    return mocks["accuracy"]
+
+
+@strategy("performant:s", consumes=["model", "dataset"])
+def accuracy_is_greater_than_85(model: str, dataset: str) -> Outcome:
+    """[strategy] Accuracy is greater than 85"""
+    accuracy = evaluate(model, dataset)
     if accuracy > THRESHOLD:
         return Pass()
     return Fail(f"{model} reaches an accuracy of {accuracy} on {dataset}, "
@@ -176,11 +186,11 @@ step_02 $ jpipe-runner --jobs auto --library steps/performant.py performant.json
 Before executing anything, the runner checks the step library against the justification. Not using a value inside the strategy, for instance, results in a warning.
 
 ```python
-@strategy("performant:s", consumes=["model", "dataset", "accuracy"])
-def accuracy_is_greater_than_85(model: str, dataset: str, accuracy: float) -> Outcome:
+@strategy("performant:s", consumes=["model", "dataset"])
+def accuracy_is_greater_than_85(model: str, dataset: str) -> Outcome:
     """[strategy] Accuracy is greater than 85"""
-    time.sleep(2)  # We're pretending to evaluate the model on the dataset
-    if accuracy > THRESHOLD:  # <== We're not using the "dataset" variable
+    accuracy = evaluate(model, "tests.csv")  # <== We're not using the "dataset" variable
+    if accuracy > THRESHOLD:
         return Pass()
     return Fail(f"{model} reaches an accuracy of {accuracy}, not more than {THRESHOLD}")
 ```
