@@ -1,1 +1,1 @@
-jpipe-runner==4.5.0
+jpipe-runner==4.6.0

@@ -10,7 +10,7 @@ through a pull request into `main`.
 
 ## Toolchain
 
-- jPipe compiler 4.1 (`jpipe process -f JSON|SVG|PYTHON`), jPipe Runner 4.5
+- jPipe compiler 4.1 (`jpipe process -f JSON|SVG|PYTHON`), jPipe Runner 4.6
   (`requirements.txt`), GitHub Action `jpipe-mcscert/jpipe-ci-actions`.
 - After editing a `.jd` file, recompile its JSON and SVG (the commands are in comments in
   each `.jd`), and check each library with

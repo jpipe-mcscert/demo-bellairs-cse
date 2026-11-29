@@ -28,7 +28,7 @@ $ source .venv/bin/activate
 $ pip install -r requirements.txt
 ```
 
-This demo uses the jPipe compiler 4.1 and jPipe Runner 4.5. Drawing diagrams also needs [Graphviz](https://graphviz.org/download/)'s `dot` program.
+This demo uses the jPipe compiler 4.1 and jPipe Runner 4.6. Drawing diagrams also needs [Graphviz](https://graphviz.org/download/)'s `dot` program.
 
 More information about installation: [https://www.jpipe.org/tutorials/install/](https://www.jpipe.org/tutorials/install/)
 
@@ -223,9 +223,9 @@ name: jPipe Runner Workflow -- Step 03
 ... trigger, permissions, concurrency, clone repo, ...
 
       - name: Run jPipe Runner
-        uses: jpipe-mcscert/jpipe-ci-actions@2.0.0
+        uses: jpipe-mcscert/jpipe-ci-actions@3.0.0
         with:
-          runner-version: 4.5.0
+          runner-version: 4.6.0
           working-directory: step_02
           justification: performant.json
           library: steps/performant.py
