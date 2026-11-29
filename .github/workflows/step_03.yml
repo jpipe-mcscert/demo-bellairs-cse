@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - 'step_03/**'
+      - '.github/workflows/step_03.yml'
 
 permissions:
   contents: write       # commit the diagram to the image branch
