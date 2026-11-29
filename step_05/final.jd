@@ -37,7 +37,7 @@ justification deployable is assemble(fair, performant) {
 
 // jpipe process -m final -i final.jd -f svg  -o final.svg
 // jpipe process -m final -i final.jd -f json -o final.json
-// jpipe process -m final -i final.jd -f python -o steps/final.py
+// jpipe process -m final -i final.jd -f python  (prints a skeleton: no -o, it would overwrite the step library)
 justification final is refine(deployable, convergence) {
 	hook: "performant:e1"
 }

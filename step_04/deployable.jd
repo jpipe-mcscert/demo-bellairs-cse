@@ -6,7 +6,7 @@ load "./fair.jd"
 
 // 3. Assembling both into one justification
 // jpipe process -m deployable -i deployable.jd -f svg    -o deployable.svg
-// jpipe process -m deployable -i deployable.jd -f python -o steps/deployable.py
+// jpipe process -m deployable -i deployable.jd -f python  (prints a skeleton: no -o, it would overwrite the step library)
 // jpipe process -m deployable -i deployable.jd -f json   -o deployable.json
 justification deployable is assemble(fair, performant) {
 	conclusionLabel: "Model is deployable"

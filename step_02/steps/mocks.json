@@ -1,0 +1,5 @@
+{
+    "model_file":   "https://huggingface.co/boltuix/bert-emotion",
+    "test_dataset": "tests.csv",
+    "accuracy":     0.92
+}
